@@ -41,6 +41,17 @@ final class RecordingOverlayPanel: NSPanel {
         zoomIndicator = ZoomIndicator(screenFrame: frame)
         zoomIndicator?.show(at: point)
     }
+
+    func showBounceAnimation() {
+        withAnimation(.easeOut(duration: 0.125)) {
+            cropModel.bounceScale = 1.07
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.125) { [weak self] in
+            withAnimation(.easeIn(duration: 0.125)) {
+                self?.cropModel.bounceScale = 1.0
+            }
+        }
+    }
 }
 
 struct OverlayView: View {
@@ -73,6 +84,10 @@ struct OverlayView: View {
                         y: region.rect.midY
                     )
             }
+            .scaleEffect(cropModel.bounceScale, anchor: .init(
+                x: region.rect.midX / geometry.size.width,
+                y: region.rect.midY / geometry.size.height
+            ))
         }
         .ignoresSafeArea()
     }
@@ -82,6 +97,7 @@ struct OverlayView: View {
 @MainActor
 final class CropRegionModel {
     var region: CropRegion = CropRegion(rect: .zero)
+    var bounceScale: CGFloat = 1.0
 }
 
 // MARK: - Zoom Animation

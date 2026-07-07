@@ -50,8 +50,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         hotkeyManager.onClick = { [weak self] point in
-            guard self?.settings.showClickAnimation == true else { return }
-            self?.overlayPanel?.showZoomAnimation(at: point)
+            guard let self else { return }
+            switch self.settings.clickAnimation {
+            case .circle:
+                self.overlayPanel?.showZoomAnimation(at: point)
+            case .bounce:
+                self.overlayPanel?.showBounceAnimation()
+                self.screenRecorder.triggerBounce()
+            case .none:
+                break
+            }
         }
 
         hotkeyManager.onToggleRecording = { [weak self] _ in
@@ -103,13 +111,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 zoomLevel: self.settings.zoomLevel,
                 cursorOffset: self.settings.cursorOffset
             )
+            let bs = self.screenRecorder.currentBounceScale
+            if bs != 1.0 {
+                let r = region.rect
+                let scaled = CGRect(
+                    x: r.origin.x + r.width * (1 - bs) / 2,
+                    y: r.origin.y + r.height * (1 - bs) / 2,
+                    width: r.width * bs,
+                    height: r.height * bs
+                )
+                return (CropRegion(rect: scaled), pos)
+            }
             return (region, pos)
         }
 
         Task {
             do {
                 try await screenRecorder.startRecording(
-                    showCursor: settings.showCursor,
+                    cursorMode: settings.cursorMode,
                     saveDirectory: settings.saveDirectory,
                     outputWidth: outputDims.width,
                     outputHeight: outputDims.height
@@ -156,7 +175,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             while true {
                 let cursorPos = cursorTracker.position
 
-                screenRecorder.updateCursorCache()
+                if settings.cursorMode == .drawn {
+                    screenRecorder.updateCursorCache(at: cursorPos)
+                }
 
                 guard let screen = NSScreen.main else { break }
                 let screenSize = screen.frame.size

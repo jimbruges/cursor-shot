@@ -4,6 +4,7 @@ import CoreVideo
 import CoreGraphics
 import Accelerate
 import AppKit
+import ApplicationServices
 
 func log(_ msg: String) {
     print("[Recorder] \(msg)")
@@ -19,24 +20,79 @@ final class ScreenRecorder: @unchecked Sendable {
     private var _streamOutput: StreamOutput?
     private var _firstSampleTime: CMTime?
     private var _previousPresentationTime: CMTime?
+    private var _lastAdjustedTime: CMTime?
     private var _isRecording = false
     private var _frameCount: Int = 0
 
     private var _outputWidth: Int = 0
     private var _outputHeight: Int = 0
-    private var _showCursor: Bool = true
+    private var _cursorMode: CursorMode = .drawn
     private var _cursorImage: CGImage?
     private var _cursorHotspot: CGPoint = .zero
+    private var _bounceStartTime: CFTimeInterval = 0
+    private let _bounceDuration: CFTimeInterval = 0.25
+    private let _bounceAmplitude: CGFloat = 0.07
 
     var cropRegionProvider: (() -> (region: CropRegion, cursorScreenPos: CGPoint))?
 
-    func updateCursorCache() {
-        let img = NSCursor.current.image
-        let hs = NSCursor.current.hotSpot
+    func triggerBounce() {
+        lock.lock()
+        _bounceStartTime = CACurrentMediaTime()
+        lock.unlock()
+    }
+
+    var currentBounceScale: CGFloat {
+        lock.lock()
+        let elapsed = CACurrentMediaTime() - _bounceStartTime
+        lock.unlock()
+        guard elapsed < _bounceDuration else { return 1.0 }
+        let t = elapsed / _bounceDuration
+        return 1.0 - _bounceAmplitude * sin(.pi * t)
+    }
+
+    private static var accessibilityChecked = false
+    private static var accessibilityEnabled = false
+
+    func updateCursorCache(at screenPos: CGPoint) {
+        let cursor = Self.cursorForElement(at: screenPos)
+        let img = cursor.image
+        let hs = cursor.hotSpot
         lock.lock()
         _cursorImage = img.cgImage(forProposedRect: nil, context: nil, hints: nil)
         _cursorHotspot = hs
         lock.unlock()
+    }
+
+    private static func cursorForElement(at screenPos: CGPoint) -> NSCursor {
+        if !accessibilityChecked {
+            accessibilityChecked = true
+            let opts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary
+            accessibilityEnabled = AXIsProcessTrustedWithOptions(opts)
+            log("Accessibility trusted: \(accessibilityEnabled)")
+        }
+
+        guard accessibilityEnabled else { return .arrow }
+
+        let systemWide = AXUIElementCreateSystemWide()
+        var element: AXUIElement?
+        let err = AXUIElementCopyElementAtPosition(systemWide, Float(screenPos.x), Float(screenPos.y), &element)
+
+        guard err == .success, let element else { return .arrow }
+
+        var roleVal: AnyObject?
+        AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &roleVal)
+        guard let role = roleVal as? String else { return .arrow }
+
+        switch role {
+        case kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole:
+            return .iBeam
+        case "AXLink":
+            return .pointingHand
+        case kAXSplitterRole:
+            return .resizeLeftRight
+        default:
+            return .arrow
+        }
     }
 
     var isRecording: Bool {
@@ -57,7 +113,7 @@ final class ScreenRecorder: @unchecked Sendable {
     }
 
     func startRecording(
-        showCursor: Bool,
+        cursorMode: CursorMode,
         saveDirectory: URL,
         outputWidth: Int,
         outputHeight: Int
@@ -66,8 +122,8 @@ final class ScreenRecorder: @unchecked Sendable {
         guard !_isRecording else { lock.unlock(); return }
         lock.unlock()
 
-        if showCursor {
-            updateCursorCache()
+        if cursorMode == .drawn {
+            updateCursorCache(at: NSPoint.zero)
         }
 
         try Self.checkPermission()
@@ -97,7 +153,7 @@ final class ScreenRecorder: @unchecked Sendable {
         config.pixelFormat = kCVPixelFormatType_32BGRA
         config.minimumFrameInterval = CMTime(value: 1, timescale: 90)
         config.queueDepth = 6
-        config.showsCursor = false
+        config.showsCursor = (cursorMode == .system)
         config.colorSpaceName = CGColorSpace.sRGB
 
         let newStream = SCStream(filter: filter, configuration: config, delegate: nil)
@@ -157,9 +213,10 @@ final class ScreenRecorder: @unchecked Sendable {
         _streamOutput = output
         _firstSampleTime = nil
         _previousPresentationTime = nil
+        _lastAdjustedTime = nil
         _outputWidth = outputWidth
         _outputHeight = outputHeight
-        _showCursor = showCursor
+        _cursorMode = cursorMode
         _frameCount = 0
         _isRecording = true
         lock.unlock()
@@ -174,8 +231,6 @@ final class ScreenRecorder: @unchecked Sendable {
         let stream = _stream
         let writer = _assetWriter
         let input = _videoInput
-        let firstTime = _firstSampleTime
-        let lastTime = _streamOutput?.lastPresentationTime
         let frameCount = _frameCount
         _stream = nil
         _assetWriter = nil
@@ -188,13 +243,6 @@ final class ScreenRecorder: @unchecked Sendable {
 
         log("Stopping: \(frameCount) frames")
         try? await stream?.stopCapture()
-
-        if let lastTime {
-            writer?.endSession(atSourceTime: lastTime)
-            log("endSession at \(CMTimeGetSeconds(lastTime))s")
-        } else {
-            log("endSession SKIPPED: no lastTime")
-        }
 
         input?.markAsFinished()
         await writer?.finishWriting()
@@ -213,7 +261,7 @@ final class ScreenRecorder: @unchecked Sendable {
         let input = _videoInput
         let outW = _outputWidth
         let outH = _outputHeight
-        let showCursor = _showCursor
+        let cursorMode = _cursorMode
         guard _isRecording else { lock.unlock(); return }
         lock.unlock()
 
@@ -249,7 +297,7 @@ final class ScreenRecorder: @unchecked Sendable {
             dstW: outW, dstH: outH
         )
 
-        if showCursor {
+        if cursorMode == .drawn {
             drawCursor(into: croppedBuffer, at: cursorScreenPos, cropOrigin: cropRect.origin, cropSize: cropRect.size, outputW: outW, outputH: outH)
         }
 
@@ -274,6 +322,7 @@ final class ScreenRecorder: @unchecked Sendable {
             duration = CMTime(value: 1, timescale: presentationTime.timescale)
         }
         _previousPresentationTime = presentationTime
+        _lastAdjustedTime = adjustedTime
         _frameCount += 1
         let fc = _frameCount
         _streamOutput?.lastPresentationTime = adjustedTime

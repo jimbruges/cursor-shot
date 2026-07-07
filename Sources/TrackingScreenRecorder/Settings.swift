@@ -85,6 +85,22 @@ enum CursorOffset: String, CaseIterable, Identifiable, Codable {
     var id: String { rawValue }
 }
 
+enum CursorMode: String, CaseIterable, Identifiable, Codable {
+    case none = "Hidden"
+    case system = "From Screen Capture"
+    case drawn = "Drawn Over Crop"
+
+    var id: String { rawValue }
+}
+
+enum ClickAnimation: String, CaseIterable, Identifiable, Codable {
+    case none = "None"
+    case circle = "Circle"
+    case bounce = "Bounce"
+
+    var id: String { rawValue }
+}
+
 @Observable
 final class AppSettings {
     static let shared = AppSettings()
@@ -97,7 +113,7 @@ final class AppSettings {
         didSet { save() }
     }
 
-    var showCursor: Bool = true {
+    var cursorMode: CursorMode = .drawn {
         didSet { save() }
     }
 
@@ -117,7 +133,7 @@ final class AppSettings {
         didSet { save() }
     }
 
-    var showClickAnimation: Bool = true {
+    var clickAnimation: ClickAnimation = .bounce {
         didSet { save() }
     }
 
@@ -140,8 +156,9 @@ final class AppSettings {
            let res = try? JSONDecoder().decode(OutputResolution.self, from: data) {
             outputResolution = res
         }
-        if defaults.object(forKey: "showCursor") != nil {
-            showCursor = defaults.bool(forKey: "showCursor")
+        if let data = defaults.data(forKey: "cursorMode"),
+           let mode = try? JSONDecoder().decode(CursorMode.self, from: data) {
+            cursorMode = mode
         }
         if let data = defaults.data(forKey: "cursorOffset"),
            let offset = try? JSONDecoder().decode(CursorOffset.self, from: data) {
@@ -156,8 +173,9 @@ final class AppSettings {
         if defaults.object(forKey: "hotkeyEnabled") != nil {
             hotkeyEnabled = defaults.bool(forKey: "hotkeyEnabled")
         }
-        if defaults.object(forKey: "showClickAnimation") != nil {
-            showClickAnimation = defaults.bool(forKey: "showClickAnimation")
+        if let data = defaults.data(forKey: "clickAnimation"),
+           let anim = try? JSONDecoder().decode(ClickAnimation.self, from: data) {
+            clickAnimation = anim
         }
         if defaults.object(forKey: "smoothing") != nil {
             smoothing = CGFloat(defaults.double(forKey: "smoothing"))
@@ -171,7 +189,9 @@ final class AppSettings {
         if let data = try? JSONEncoder().encode(outputResolution) {
             defaults.set(data, forKey: "outputResolution")
         }
-        defaults.set(showCursor, forKey: "showCursor")
+        if let data = try? JSONEncoder().encode(cursorMode) {
+            defaults.set(data, forKey: "cursorMode")
+        }
         if let data = try? JSONEncoder().encode(cursorOffset) {
             defaults.set(data, forKey: "cursorOffset")
         }
@@ -180,7 +200,9 @@ final class AppSettings {
         }
         defaults.set(Double(zoomLevel), forKey: "zoomLevel")
         defaults.set(hotkeyEnabled, forKey: "hotkeyEnabled")
-        defaults.set(showClickAnimation, forKey: "showClickAnimation")
+        if let data = try? JSONEncoder().encode(clickAnimation) {
+            defaults.set(data, forKey: "clickAnimation")
+        }
         defaults.set(Double(smoothing), forKey: "smoothing")
     }
 }

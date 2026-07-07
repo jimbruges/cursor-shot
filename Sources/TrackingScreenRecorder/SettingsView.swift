@@ -25,7 +25,11 @@ struct SettingsView: View {
                     }
                 }
 
-                Toggle("Show Cursor in Recording", isOn: $settings.showCursor)
+                Picker("Cursor", selection: $settings.cursorMode) {
+                    ForEach(CursorMode.allCases) { mode in
+                        Text(mode.rawValue).tag(mode)
+                    }
+                }
             }
 
             Section("Save Location") {
@@ -45,7 +49,11 @@ struct SettingsView: View {
 
             Section("Controls") {
                 Toggle("Fn+Click to Start/Stop Recording", isOn: $settings.hotkeyEnabled)
-                Toggle("Show Click Animation", isOn: $settings.showClickAnimation)
+                Picker("Click Animation", selection: $settings.clickAnimation) {
+                    ForEach(ClickAnimation.allCases) { anim in
+                        Text(anim.rawValue).tag(anim)
+                    }
+                }
 
                 VStack(alignment: .leading) {
                     HStack {
