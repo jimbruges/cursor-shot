@@ -3,13 +3,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "TrackingScreenRecorder",
+    name: "CursorShot",
     platforms: [
         .macOS(.v15)
     ],
     targets: [
         .executableTarget(
-            name: "TrackingScreenRecorder",
+            name: "CursorShot",
             path: "Sources/TrackingScreenRecorder",
             swiftSettings: [
                 .swiftLanguageMode(.v5),

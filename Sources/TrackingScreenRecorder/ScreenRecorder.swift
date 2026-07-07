@@ -158,7 +158,7 @@ final class ScreenRecorder: @unchecked Sendable {
 
         let newStream = SCStream(filter: filter, configuration: config, delegate: nil)
 
-        let queue = DispatchQueue(label: "com.tracking-screenrecorder.capture", qos: .userInitiated)
+        let queue = DispatchQueue(label: "com.cursorshot.capture", qos: .userInitiated)
         let output = StreamOutput()
         try newStream.addStreamOutput(output, type: .screen, sampleHandlerQueue: queue)
 
@@ -514,7 +514,7 @@ enum RecorderError: LocalizedError {
         case .noDisplay:
             return "No display found for screen recording."
         case .permissionDenied:
-            return "Screen Recording permission is required.\n\nPlease go to System Settings > Privacy & Security > Screen Recording, enable TrackingScreenRecorder, and then try again."
+            return "Screen Recording permission is required.\n\nPlease go to System Settings > Privacy & Security > Screen Recording, enable CursorShot, and then try again."
         case .writeFailed:
             return "Failed to start recording. Please try again."
         }

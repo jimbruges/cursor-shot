@@ -10,7 +10,7 @@ final class AppManager {
 }
 
 @main
-struct TrackingScreenRecorderApp: App {
+struct CursorShotApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @State private var manager = AppManager.shared
 
@@ -19,10 +19,10 @@ struct TrackingScreenRecorderApp: App {
             MenuBarView()
         } label: {
             if manager.isRecording {
-                Label("TrackingScreenRecorder", systemImage: "record.circle.fill")
+                Label("CursorShot", systemImage: "record.circle.fill")
                     .foregroundStyle(.red)
             } else {
-                Label("TrackingScreenRecorder", systemImage: "record.circle")
+                Label("CursorShot", systemImage: "record.circle")
             }
         }
 
