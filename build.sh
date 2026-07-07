@@ -37,17 +37,55 @@ cp Resources/Info.plist "$CONTENTS/"
 # Copy entitlements (for codesigning)
 cp Resources/entitlements.plist "$RESOURCES_DIR/"
 
-# Copy app icon
-if [ -d "Resources/AppIcon.appiconset" ]; then
-    cp -R Resources/AppIcon.appiconset "$RESOURCES_DIR/"
-    echo "App icon copied."
-fi
+# Build app icon (.icns)
+echo "Building app icon..."
+ICONSET_DIR="/tmp/CursorShot.iconset"
+ICNS_FILE="/tmp/AppIcon.icns"
+
+python3 -c "
+from PIL import Image
+import os
+
+src = Image.open('Resources/AppIcon.appiconset/icon_512x512.png')
+if src.mode != 'RGBA':
+    src = src.convert('RGBA')
+w, h = src.size
+if w != h:
+    side = max(w, h)
+    sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
+    sq.paste(src, ((side - w) // 2, (side - h) // 2))
+    src = sq
+
+os.makedirs('$ICONSET_DIR', exist_ok=True)
+sizes = [
+    ('icon_16x16.png', 16),
+    ('[EMAIL]', 32),
+    ('icon_32x32.png', 32),
+    ('[EMAIL]', 64),
+    ('icon_128x128.png', 128),
+    ('[EMAIL]', 256),
+    ('icon_256x256.png', 256),
+    ('[EMAIL]', 512),
+    ('icon_512x512.png', 512),
+    ('[EMAIL]', 1024),
+]
+for filename, size in sizes:
+    resized = src.resize((size, size), Image.LANCZOS)
+    resized.save(os.path.join('$ICONSET_DIR', filename), 'PNG')
+"
+
+iconutil -c icns "$ICONSET_DIR" -o "$ICNS_FILE"
+cp "$ICNS_FILE" "$RESOURCES_DIR/AppIcon.icns"
+echo "App icon built."
 
 # Ad-hoc codesign
 echo "Codesigning..."
 codesign --force --sign - \
     --entitlements Resources/entitlements.plist \
     "$APP_BUNDLE"
+
+# Remove quarantine attribute
+xattr -cr "$APP_BUNDLE"
 
 echo ""
 echo "Build complete!"

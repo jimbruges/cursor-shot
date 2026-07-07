@@ -304,6 +304,7 @@ final class ScreenRecorder: @unchecked Sendable {
         let presentationTime = sampleBuffer.presentationTimeStamp
 
         lock.lock()
+        guard _isRecording else { lock.unlock(); return }
         if _firstSampleTime == nil {
             _firstSampleTime = presentationTime
             _previousPresentationTime = presentationTime
@@ -352,7 +353,10 @@ final class ScreenRecorder: @unchecked Sendable {
         )
 
         guard let outputBuffer = newSampleBuffer else { return }
+        lock.lock()
+        guard _isRecording else { lock.unlock(); return }
         let ok = input?.append(outputBuffer) ?? false
+        lock.unlock()
         if !ok { log("append FAILED at frame \(fc)") }
         if fc <= 3 || fc % 30 == 0 {
             log("Frame \(fc): time=\(adjustedTime.value)/\(adjustedTime.timescale)")

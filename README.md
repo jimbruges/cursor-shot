@@ -19,6 +19,20 @@ A macOS menu bar app that records a cropped region around your cursor at a fixed
 
 Grab the latest `.dmg` from [Releases](../../releases) and drag CursorShot to your Applications folder.
 
+**First launch:** macOS will block the app because it's not notarized. To open it:
+
+1. Try to open CursorShot — macOS will show a "cannot be opened" dialog
+2. Go to **System Settings > Privacy & Security**
+3. Scroll down — you'll see "CursorShot was blocked from opening"
+4. Click **Open Anyway**
+5. Enter your password to confirm
+
+Or skip all that with Terminal:
+```bash
+xattr -cr /Applications/CursorShot.app
+open /Applications/CursorShot.app
+```
+
 ### Build from source
 
 ```bash

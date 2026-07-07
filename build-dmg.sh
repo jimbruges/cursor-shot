@@ -41,6 +41,9 @@ rm -rf "$DMG_TEMP"
 
 echo ""
 echo "DMG created: $DMG_PATH"
+
+# Remove quarantine from DMG
+xattr -cr "$DMG_PATH"
 echo ""
 echo "To publish a GitHub release:"
 echo "  1. Create a new tag: git tag v1.0.0"
