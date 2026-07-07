@@ -1,0 +1,55 @@
+{
+  "": {
+    "dependencies": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/TrackingScreenRecorder.d",
+    "object": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/TrackingScreenRecorder.o",
+    "swift-dependencies": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/master.swiftdeps"
+  },
+  "/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/CropRegion.swift": {
+    "object": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/CropRegion.swift.o",
+    "swiftmodule": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/CropRegion~partial.swiftmodule",
+    "swift-dependencies": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/CropRegion.swiftdeps",
+    "diagnostics": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/CropRegion.dia"
+  },
+  "/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/CursorTracker.swift": {
+    "object": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/CursorTracker.swift.o",
+    "swiftmodule": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/CursorTracker~partial.swiftmodule",
+    "swift-dependencies": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/CursorTracker.swiftdeps",
+    "diagnostics": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/CursorTracker.dia"
+  },
+  "/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/HotkeyManager.swift": {
+    "object": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/HotkeyManager.swift.o",
+    "swiftmodule": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/HotkeyManager~partial.swiftmodule",
+    "swift-dependencies": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/HotkeyManager.swiftdeps",
+    "diagnostics": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/HotkeyManager.dia"
+  },
+  "/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/RecordingOverlay.swift": {
+    "object": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/RecordingOverlay.swift.o",
+    "swiftmodule": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/RecordingOverlay~partial.swiftmodule",
+    "swift-dependencies": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/RecordingOverlay.swiftdeps",
+    "diagnostics": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/RecordingOverlay.dia"
+  },
+  "/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/ScreenRecorder.swift": {
+    "object": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/ScreenRecorder.swift.o",
+    "swiftmodule": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/ScreenRecorder~partial.swiftmodule",
+    "swift-dependencies": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/ScreenRecorder.swiftdeps",
+    "diagnostics": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/ScreenRecorder.dia"
+  },
+  "/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/Settings.swift": {
+    "object": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/Settings.swift.o",
+    "swiftmodule": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/Settings~partial.swiftmodule",
+    "swift-dependencies": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/Settings.swiftdeps",
+    "diagnostics": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/Settings.dia"
+  },
+  "/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/SettingsView.swift": {
+    "object": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/SettingsView.swift.o",
+    "swiftmodule": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/SettingsView~partial.swiftmodule",
+    "swift-dependencies": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/SettingsView.swiftdeps",
+    "diagnostics": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/SettingsView.dia"
+  },
+  "/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/TrackingScreenRecorder.swift": {
+    "object": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/TrackingScreenRecorder.swift.o",
+    "swiftmodule": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/TrackingScreenRecorder~partial.swiftmodule",
+    "swift-dependencies": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/TrackingScreenRecorder.swiftdeps",
+    "diagnostics": "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/TrackingScreenRecorder.dia"
+  }
+}

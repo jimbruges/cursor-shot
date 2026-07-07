@@ -1,0 +1,66 @@
+client:
+  name: basic
+  file-system: device-agnostic
+tools: {}
+targets:
+  "PackageStructure": ["<PackageStructure>"]
+  "TrackingScreenRecorder-arm64-apple-macosx26.0-release.exe": ["<TrackingScreenRecorder-arm64-apple-macosx26.0-release.exe>"]
+  "TrackingScreenRecorder-arm64-apple-macosx26.0-release.module": ["<TrackingScreenRecorder-arm64-apple-macosx26.0-release.module>"]
+  "main": ["<TrackingScreenRecorder-arm64-apple-macosx26.0-release.exe>","<TrackingScreenRecorder-arm64-apple-macosx26.0-release.module>"]
+  "test": ["<TrackingScreenRecorder-arm64-apple-macosx26.0-release.exe>","<TrackingScreenRecorder-arm64-apple-macosx26.0-release.module>"]
+default: "main"
+nodes:
+  "/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/":
+    is-directory-structure: true
+    content-exclusion-patterns: [".git",".build"]
+commands:
+  "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/sources":
+    tool: write-auxiliary-file
+    inputs: ["<sources-file-list>","/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/CropRegion.swift","/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/CursorTracker.swift","/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/HotkeyManager.swift","/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/RecordingOverlay.swift","/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/ScreenRecorder.swift","/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/Settings.swift","/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/SettingsView.swift","/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/TrackingScreenRecorder.swift"]
+    outputs: ["/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/sources"]
+    description: "Write auxiliary file /Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/sources"
+
+  "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.product/Objects.LinkFileList":
+    tool: write-auxiliary-file
+    inputs: ["<link-file-list>","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/CropRegion.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/CursorTracker.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/HotkeyManager.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/RecordingOverlay.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/ScreenRecorder.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/Settings.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/SettingsView.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/TrackingScreenRecorder.swift.o"]
+    outputs: ["/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.product/Objects.LinkFileList"]
+    description: "Write auxiliary file /Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.product/Objects.LinkFileList"
+
+  "/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt":
+    tool: write-auxiliary-file
+    inputs: ["<swift-get-version>","/Library/Developer/CommandLineTools/usr/bin/swiftc"]
+    outputs: ["/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt"]
+    always-out-of-date: "true"
+    description: "Write auxiliary file /Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt"
+
+  "<TrackingScreenRecorder-arm64-apple-macosx26.0-release.exe>":
+    tool: phony
+    inputs: ["/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder"]
+    outputs: ["<TrackingScreenRecorder-arm64-apple-macosx26.0-release.exe>"]
+
+  "<TrackingScreenRecorder-arm64-apple-macosx26.0-release.module>":
+    tool: phony
+    inputs: ["/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/CropRegion.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/CursorTracker.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/HotkeyManager.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/RecordingOverlay.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/ScreenRecorder.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/Settings.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/SettingsView.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/TrackingScreenRecorder.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/Modules/TrackingScreenRecorder.swiftmodule"]
+    outputs: ["<TrackingScreenRecorder-arm64-apple-macosx26.0-release.module>"]
+
+  "C.TrackingScreenRecorder-arm64-apple-macosx26.0-release.exe":
+    tool: shell
+    inputs: ["/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/CropRegion.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/CursorTracker.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/HotkeyManager.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/RecordingOverlay.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/ScreenRecorder.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/Settings.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/SettingsView.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/TrackingScreenRecorder.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.product/Objects.LinkFileList"]
+    outputs: ["/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder"]
+    description: "Linking ./.build/arm64-apple-macosx/release/TrackingScreenRecorder"
+    args: ["/Library/Developer/CommandLineTools/usr/bin/swiftc","-L","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release","-o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder","-module-name","TrackingScreenRecorder","-Xlinker","-no_warn_duplicate_libraries","-emit-executable","-Xlinker","-dead_strip","-Xlinker","-alias","-Xlinker","_TrackingScreenRecorder_main","-Xlinker","_main","-Xlinker","-rpath","-Xlinker","@loader_path","@/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.product/Objects.LinkFileList","-Xlinker","-rpath","-Xlinker","/Library/Developer/CommandLineTools/usr/lib/swift-6.2/macosx","-target","arm64-apple-macosx15.0","-framework","ScreenCaptureKit","-framework","AVFoundation","-framework","CoreMedia","-framework","CoreVideo","-I","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-L","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-plugin-path","/Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing","-sdk","/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk","-g"]
+
+  "C.TrackingScreenRecorder-arm64-apple-macosx26.0-release.module":
+    tool: shell
+    inputs: ["/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/CropRegion.swift","/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/CursorTracker.swift","/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/HotkeyManager.swift","/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/RecordingOverlay.swift","/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/ScreenRecorder.swift","/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/Settings.swift","/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/SettingsView.swift","/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/TrackingScreenRecorder.swift","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/sources"]
+    outputs: ["/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/CropRegion.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/CursorTracker.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/HotkeyManager.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/RecordingOverlay.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/ScreenRecorder.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/Settings.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/SettingsView.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/TrackingScreenRecorder.swift.o","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/Modules/TrackingScreenRecorder.swiftmodule"]
+    description: "Compiling Swift Module 'TrackingScreenRecorder' (8 sources)"
+    args: ["/Library/Developer/CommandLineTools/usr/bin/swiftc","-module-name","TrackingScreenRecorder","-emit-dependencies","-emit-module","-emit-module-path","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/Modules/TrackingScreenRecorder.swiftmodule","-output-file-map","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/output-file-map.json","-whole-module-optimization","-num-threads","10","-c","@/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/TrackingScreenRecorder.build/sources","-I","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/Modules","-target","arm64-apple-macosx15.0","-whole-module-optimization","-num-threads","10","-serialize-diagnostics","-O","-j10","-DSWIFT_PACKAGE","-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE","-module-cache-path","/Users/jimbruges/code/tracking-screenrecorder/.build/arm64-apple-macosx/release/ModuleCache","-parseable-output","-Xfrontend","-entry-point-function-name","-Xfrontend","TrackingScreenRecorder_main","-swift-version","5","-I","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-L","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-plugin-path","/Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing","-sdk","/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk","-g","-Xcc","-isysroot","-Xcc","/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk","-Xcc","-fPIC","-Xcc","-g","-package-name","tracking_screenrecorder"]
+
+  "PackageStructure":
+    tool: package-structure-tool
+    inputs: ["/Users/jimbruges/code/tracking-screenrecorder/Sources/TrackingScreenRecorder/","/Users/jimbruges/code/tracking-screenrecorder/Package.swift","/Users/jimbruges/code/tracking-screenrecorder/Package.resolved"]
+    outputs: ["<PackageStructure>"]
+    description: "Planning build"
+    allow-missing-inputs: true
+
