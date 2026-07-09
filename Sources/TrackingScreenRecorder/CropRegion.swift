@@ -2,25 +2,40 @@ import CoreGraphics
 
 struct CropRegion {
     let rect: CGRect
+    let screenClip: CGRect
+
+    init(rect: CGRect, screenClip: CGRect? = nil) {
+        self.rect = rect
+        self.screenClip = screenClip ?? rect
+    }
 
     static func calculate(
         cursorPosition: CGPoint,
         screenSize: CGSize,
         aspectRatio: AspectRatio,
         zoomLevel: CGFloat,
-        cursorOffset: CursorOffset
+        cursorOffset: CursorOffset,
+        zoomBehavior: ZoomBehavior = .clamp
     ) -> CropRegion {
         let minDimension: CGFloat = 200
-        let maxDimension = max(screenSize.width, screenSize.height)
+        let ratioW = aspectRatio.width
+        let ratioH = aspectRatio.height
+
+        // Max dimension that fits within BOTH screen axes
+        let maxDimension: CGFloat
+        if ratioW >= ratioH {
+            // Landscape crop: width is the long side
+            maxDimension = min(screenSize.width, screenSize.height * ratioW / ratioH)
+        } else {
+            // Portrait crop: height is the long side
+            maxDimension = min(screenSize.height, screenSize.width * ratioH / ratioW)
+        }
 
         let zoom = max(0, min(1, zoomLevel))
         let dimension = maxDimension - (maxDimension - minDimension) * zoom
 
-        let ratioW = aspectRatio.width
-        let ratioH = aspectRatio.height
-
-        let width: CGFloat
-        let height: CGFloat
+        var width: CGFloat
+        var height: CGFloat
 
         if ratioW >= ratioH {
             width = dimension
@@ -90,6 +105,21 @@ struct CropRegion {
             y = clampedCursorY - halfH
         }
 
-        return CropRegion(rect: CGRect(x: x, y: y, width: width, height: height))
+        let fullRect = CGRect(x: x, y: y, width: width, height: height)
+
+        if zoomBehavior == .clamp {
+            let clampedX = max(0, min(fullRect.origin.x, screenSize.width - fullRect.width))
+            let clampedY = max(0, min(fullRect.origin.y, screenSize.height - fullRect.height))
+            return CropRegion(rect: CGRect(x: clampedX, y: clampedY, width: fullRect.width, height: fullRect.height))
+        }
+
+        let screenBounds = CGRect(origin: .zero, size: screenSize)
+        let clipped = fullRect.intersection(screenBounds)
+
+        guard !clipped.isEmpty else {
+            return CropRegion(rect: fullRect, screenClip: fullRect)
+        }
+
+        return CropRegion(rect: fullRect, screenClip: clipped)
     }
 }

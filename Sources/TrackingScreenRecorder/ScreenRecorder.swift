@@ -122,7 +122,7 @@ final class ScreenRecorder: @unchecked Sendable {
         guard !_isRecording else { lock.unlock(); return }
         lock.unlock()
 
-        if cursorMode == .drawn {
+        if cursorMode != .none {
             updateCursorCache(at: NSPoint.zero)
         }
 
@@ -280,22 +280,37 @@ final class ScreenRecorder: @unchecked Sendable {
 
         let (cropRegion, cursorScreenPos) = cropRegionProvider?() ?? (CropRegion(rect: CGRect(x: 0, y: 0, width: screenW, height: screenH)), CGPoint(x: screenW / 2, y: screenH / 2))
         let cropRect = cropRegion.rect
+        let screenClip = cropRegion.screenClip
 
-        let cropX = max(0, min(Int(cropRect.origin.x), screenW - Int(cropRect.width)))
-        let cropY = max(0, min(Int(cropRect.origin.y), screenH - Int(cropRect.height)))
-        let cropSrcW = Int(cropRect.width)
-        let cropSrcH = Int(cropRect.height)
+        let isLetterboxed = cropRect.origin.x < 0 || cropRect.origin.y < 0 ||
+            cropRect.maxX > CGFloat(screenW) || cropRect.maxY > CGFloat(screenH)
 
-        guard cropSrcW > 0, cropSrcH > 0 else { return }
+        let croppedBuffer: CVPixelBuffer
+        if isLetterboxed {
+            croppedBuffer = cropAndLetterbox(
+                srcPixelBuffer,
+                fullCrop: cropRect, screenClip: screenClip,
+                screenW: screenW, screenH: screenH,
+                srcBytesPerRow: srcBytesPerRow,
+                dstW: outW, dstH: outH
+            )
+        } else {
+            let cropX = max(0, Int(cropRect.origin.x))
+            let cropY = max(0, Int(cropRect.origin.y))
+            let cropSrcW = min(Int(cropRect.width), screenW - cropX)
+            let cropSrcH = min(Int(cropRect.height), screenH - cropY)
 
-        let croppedBuffer = cropPixelBuffer(
-            srcPixelBuffer,
-            cropX: cropX, cropY: cropY,
-            cropW: cropSrcW, cropH: cropSrcH,
-            screenW: screenW, screenH: screenH,
-            srcBytesPerRow: srcBytesPerRow,
-            dstW: outW, dstH: outH
-        )
+            guard cropSrcW > 0, cropSrcH > 0 else { return }
+
+            croppedBuffer = cropPixelBuffer(
+                srcPixelBuffer,
+                cropX: cropX, cropY: cropY,
+                cropW: cropSrcW, cropH: cropSrcH,
+                screenW: screenW, screenH: screenH,
+                srcBytesPerRow: srcBytesPerRow,
+                dstW: outW, dstH: outH
+            )
+        }
 
         if cursorMode == .drawn {
             drawCursor(into: croppedBuffer, at: cursorScreenPos, cropOrigin: cropRect.origin, cropSize: cropRect.size, outputW: outW, outputH: outH)
@@ -409,6 +424,113 @@ final class ScreenRecorder: @unchecked Sendable {
         ) else { return }
 
         ctx.draw(cgCursor, in: CGRect(x: drawX, y: CGFloat(h) - drawY - drawH, width: drawW, height: drawH))
+    }
+
+    private func cropAndLetterbox(
+        _ buffer: CVPixelBuffer,
+        fullCrop: CGRect,
+        screenClip: CGRect,
+        screenW: Int, screenH: Int,
+        srcBytesPerRow: Int,
+        dstW: Int, dstH: Int
+    ) -> CVPixelBuffer {
+        let bytesPerPixel = 4
+        let attrs: [String: Any] = [
+            kCVPixelBufferIOSurfacePropertiesKey as String: [:] as [String: Any]
+        ]
+
+        var outputBuffer: CVPixelBuffer?
+        CVPixelBufferCreate(
+            kCFAllocatorDefault, dstW, dstH,
+            kCVPixelFormatType_32BGRA, attrs as CFDictionary,
+            &outputBuffer
+        )
+        guard let output = outputBuffer else { return buffer }
+
+        CVPixelBufferLockBaseAddress(output, [])
+
+        guard let outBase = CVPixelBufferGetBaseAddress(output) else {
+            CVPixelBufferUnlockBaseAddress(output, [])
+            return buffer
+        }
+        let outBytesPerRow = CVPixelBufferGetBytesPerRow(output)
+
+        // Fill output with black
+        for row in 0..<dstH {
+            memset(outBase.advanced(by: row * outBytesPerRow), 0, dstW * bytesPerPixel)
+        }
+
+        // Map screenClip to output coordinates
+        let scaleX = CGFloat(dstW) / fullCrop.width
+        let scaleY = CGFloat(dstH) / fullCrop.height
+
+        let outClipX = Int((screenClip.origin.x - fullCrop.origin.x) * scaleX)
+        let outClipY = Int((screenClip.origin.y - fullCrop.origin.y) * scaleY)
+        let outClipW = Int(screenClip.width * scaleX)
+        let outClipH = Int(screenClip.height * scaleY)
+
+        // Clamp to output bounds
+        let safeOutX = max(0, outClipX)
+        let safeOutY = max(0, outClipY)
+        let safeOutW = min(outClipW, dstW - safeOutX)
+        let safeOutH = min(outClipH, dstH - safeOutY)
+
+        guard safeOutW > 0, safeOutH > 0 else {
+            CVPixelBufferUnlockBaseAddress(output, [])
+            return output
+        }
+
+        // Map back to source coordinates for the valid clip region
+        let srcClipX = Int(screenClip.origin.x)
+        let srcClipY = Int(screenClip.origin.y)
+        let srcClipW = Int(screenClip.width)
+        let srcClipH = Int(screenClip.height)
+
+        // Clamp source to screen bounds
+        let safeSrcX = max(0, srcClipX)
+        let safeSrcY = max(0, srcClipY)
+        let safeSrcW = min(srcClipW, screenW - safeSrcX)
+        let safeSrcH = min(srcClipH, screenH - safeSrcY)
+
+        guard safeSrcW > 0, safeSrcH > 0 else {
+            CVPixelBufferUnlockBaseAddress(output, [])
+            return output
+        }
+
+        CVPixelBufferLockBaseAddress(buffer, .readOnly)
+        defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+
+        guard let srcBase = CVPixelBufferGetBaseAddress(buffer) else {
+            CVPixelBufferUnlockBaseAddress(output, [])
+            return output
+        }
+
+        // Scale and copy source content to output
+        // We need to handle the mapping between source pixels and output pixels
+        let srcRowStride = safeSrcH > 0 ? safeSrcH : 1
+        let dstRowStride = safeOutH > 0 ? safeOutH : 1
+
+        // Simple bilinear-ish: copy row by row with horizontal scaling
+        for outRow in 0..<safeOutH {
+            let srcRow = safeSrcY + (outRow * safeSrcH / safeOutH)
+            let dstRow = safeOutY + outRow
+
+            for outCol in 0..<safeOutW {
+                let srcCol = safeSrcX + (outCol * safeSrcW / safeOutW)
+
+                let srcOffset = srcRow * srcBytesPerRow + srcCol * bytesPerPixel
+                let dstOffset = dstRow * outBytesPerRow + (safeOutX + outCol) * bytesPerPixel
+
+                if srcOffset + 3 < screenH * srcBytesPerRow && dstOffset + 3 < dstH * outBytesPerRow {
+                    let dstPtr = outBase.advanced(by: dstOffset)
+                    let srcPtr = srcBase.advanced(by: srcOffset)
+                    dstPtr.storeBytes(of: srcPtr.load(as: UInt32.self), as: UInt32.self)
+                }
+            }
+        }
+
+        CVPixelBufferUnlockBaseAddress(output, [])
+        return output
     }
 
     private func cropPixelBuffer(

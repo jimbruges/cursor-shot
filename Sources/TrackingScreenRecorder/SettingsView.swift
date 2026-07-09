@@ -30,6 +30,12 @@ struct SettingsView: View {
                         Text(mode.rawValue).tag(mode)
                     }
                 }
+
+                Picker("Zoom Out", selection: $settings.zoomBehavior) {
+                    ForEach(ZoomBehavior.allCases) { behavior in
+                        Text(behavior.rawValue).tag(behavior)
+                    }
+                }
             }
 
             Section("Save Location") {

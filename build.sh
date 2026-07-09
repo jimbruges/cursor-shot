@@ -10,6 +10,14 @@ RESOURCES_DIR="$CONTENTS/Resources"
 
 echo "Building $APP_NAME..."
 
+# Auto-increment build number in Info.plist and source
+PLIST="Resources/Info.plist"
+CURRENT=$(grep -A1 'CFBundleVersion' "$PLIST" | grep string | sed 's/.*<string>\(.*\)<\/string>.*/\1/')
+NEXT=$((CURRENT + 1))
+sed -i '' "s|<string>$CURRENT</string>|<string>$NEXT</string>|" "$PLIST"
+sed -i '' "s|let buildVersion = \".*\"|let buildVersion = \"$NEXT\"|" Sources/TrackingScreenRecorder/TrackingScreenRecorder.swift
+echo "Build $NEXT"
+
 # Clean previous build
 rm -rf "$APP_BUNDLE"
 

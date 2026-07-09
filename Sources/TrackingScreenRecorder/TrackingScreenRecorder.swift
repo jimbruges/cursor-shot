@@ -6,8 +6,12 @@ final class AppManager {
     static let shared = AppManager()
 
     var isRecording = false
+    var isFollowing = true
     var onToggleRecording: (() -> Void)?
+    var onToggleFollowing: (() -> Void)?
 }
+
+let buildVersion = "16"
 
 @main
 struct CursorShotApp: App {
@@ -41,6 +45,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var overlayPanel: RecordingOverlayPanel?
     private var scrollMonitor: Any?
     private let manager = AppManager.shared
+    private var frozenCursorPos: CGPoint = .zero
+    private var transitionFromPos: CGPoint = .zero
+    private var transitionToPos: CGPoint = .zero
+    private var transitionStartTime: CFTimeInterval = 0
+    private var isTransitioning: Bool = false
+
+    private static let transparentCursor: NSCursor = {
+        let img = NSImage(size: NSSize(width: 1, height: 1))
+        return NSCursor(image: img, hotSpot: .zero)
+    }()
+
+    private func applyCursorVisibility() {
+        let shouldHide = settings.cursorMode == .drawn || settings.cursorMode == .none
+        if shouldHide {
+            Self.transparentCursor.set()
+        } else {
+            NSCursor.arrow.set()
+        }
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -66,14 +89,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.toggleRecording()
         }
 
+        manager.onToggleFollowing = { [weak self] in
+            self?.toggleFollowing()
+        }
+
+        hotkeyManager.onToggleFollowing = { [weak self] _ in
+            self?.toggleFollowing()
+        }
+
         if settings.hotkeyEnabled {
             hotkeyManager.start()
         }
 
         cursorTracker.smoothing = settings.smoothing
         cursorTracker.start()
+        applyCursorVisibility()
         showOverlay()
         setupScrollMonitor()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
     }
 
     func toggleRecording() {
@@ -82,6 +117,47 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             startRecording()
         }
+    }
+
+    func toggleFollowing() {
+        if manager.isFollowing {
+            frozenCursorPos = effectiveCursorPos()
+            manager.isFollowing = false
+            overlayPanel?.setFrozen(true)
+            isTransitioning = false
+        } else {
+            let currentPos = cursorTracker.position
+            let speed = settings.transitionSpeed
+            if speed > 0.01 {
+                transitionFromPos = effectiveCursorPos()
+                transitionToPos = currentPos
+                transitionStartTime = CACurrentMediaTime()
+                isTransitioning = true
+            } else {
+                isTransitioning = false
+            }
+            manager.isFollowing = true
+            overlayPanel?.setFrozen(false)
+        }
+    }
+
+    private func effectiveCursorPos() -> CGPoint {
+        if isTransitioning {
+            let speed = settings.transitionSpeed
+            let duration = speed * 0.4
+            let elapsed = CACurrentMediaTime() - transitionStartTime
+            let t = min(elapsed / max(duration, 0.001), 1.0)
+            let eased = 1 - pow(1 - t, 3)
+            let pos = CGPoint(
+                x: transitionFromPos.x + (transitionToPos.x - transitionFromPos.x) * eased,
+                y: transitionFromPos.y + (transitionToPos.y - transitionFromPos.y) * eased
+            )
+            if t >= 1.0 {
+                isTransitioning = false
+            }
+            return pos
+        }
+        return manager.isFollowing ? cursorTracker.position : frozenCursorPos
     }
 
     private func playStartSound() {
@@ -97,19 +173,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         manager.isRecording = true
         playStartSound()
+        overlayPanel?.setRecording(true)
 
         let outputDims = settings.outputResolution.dimensions(for: settings.aspectRatio)
 
         screenRecorder.cropRegionProvider = { [weak self] in
             guard let self else { return (CropRegion(rect: .zero), .zero) }
-            let pos = self.cursorTracker.currentPosition()
+            let pos = self.effectiveCursorPos()
+            let actualPos = self.cursorTracker.position
             let screen = NSScreen.main?.frame.size ?? .zero
             let region = CropRegion.calculate(
                 cursorPosition: pos,
                 screenSize: screen,
                 aspectRatio: self.settings.aspectRatio,
                 zoomLevel: self.settings.zoomLevel,
-                cursorOffset: self.settings.cursorOffset
+                cursorOffset: self.settings.cursorOffset,
+                zoomBehavior: self.settings.zoomBehavior
             )
             let bs = self.screenRecorder.currentBounceScale
             if bs != 1.0 {
@@ -120,9 +199,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     width: r.width * bs,
                     height: r.height * bs
                 )
-                return (CropRegion(rect: scaled), pos)
+                return (CropRegion(rect: scaled), actualPos)
             }
-            return (region, pos)
+            return (region, actualPos)
         }
 
         Task {
@@ -145,6 +224,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         manager.isRecording = false
         playStopSound()
+        overlayPanel?.setRecording(false)
 
         Task {
             await screenRecorder.stopRecording()
@@ -172,11 +252,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func startOverlayUpdates() {
         Task { @MainActor [weak self] in
             guard let self else { return }
+            var lastCursorMode: CursorMode?
             while true {
-                let cursorPos = cursorTracker.position
+                let cursorPos = effectiveCursorPos()
 
-                if settings.cursorMode == .drawn {
-                    screenRecorder.updateCursorCache(at: cursorPos)
+                if settings.cursorMode != .none {
+                    screenRecorder.updateCursorCache(at: cursorTracker.position)
+                }
+
+                if settings.cursorMode != lastCursorMode {
+                    applyCursorVisibility()
+                    lastCursorMode = settings.cursorMode
                 }
 
                 guard let screen = NSScreen.main else { break }
@@ -187,10 +273,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     screenSize: screenSize,
                     aspectRatio: settings.aspectRatio,
                     zoomLevel: settings.zoomLevel,
-                    cursorOffset: settings.cursorOffset
+                    cursorOffset: settings.cursorOffset,
+                    zoomBehavior: settings.zoomBehavior
                 )
 
                 overlayPanel?.updateRegion(region)
+                overlayPanel?.updateCursorPosition(cursorTracker.position)
+                overlayPanel?.updateCursorMode(settings.cursorMode)
                 try? await Task.sleep(for: .milliseconds(16))
             }
         }
@@ -241,14 +330,29 @@ struct MenuBarView: View {
 
         Divider()
 
+        Button(manager.isFollowing ? "Freeze Position" : "Resume Following") {
+            manager.onToggleFollowing?()
+        }
+
+        Divider()
+
         Button("Settings...") {
+            NSApp.activate(ignoringOtherApps: true)
             openSettings()
         }
         .keyboardShortcut(",", modifiers: .command)
 
         Divider()
 
+        Text("CursorShot \(buildVersion)")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+
         Text("Fn+Click to start/stop recording")
+            .foregroundStyle(.secondary)
+            .font(.caption)
+
+        Text("Fn+Right Click to freeze/resume position")
             .foregroundStyle(.secondary)
             .font(.caption)
 

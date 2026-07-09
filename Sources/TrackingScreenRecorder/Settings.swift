@@ -101,6 +101,13 @@ enum ClickAnimation: String, CaseIterable, Identifiable, Codable {
     var id: String { rawValue }
 }
 
+enum ZoomBehavior: String, CaseIterable, Identifiable, Codable {
+    case clamp = "Stop at Edge"
+    case letterbox = "Letterbox"
+
+    var id: String { rawValue }
+}
+
 @Observable
 final class AppSettings {
     static let shared = AppSettings()
@@ -138,6 +145,14 @@ final class AppSettings {
     }
 
     var smoothing: CGFloat = 0 {
+        didSet { save() }
+    }
+
+    var transitionSpeed: CGFloat = 0.3 {
+        didSet { save() }
+    }
+
+    var zoomBehavior: ZoomBehavior = .clamp {
         didSet { save() }
     }
 
@@ -180,6 +195,13 @@ final class AppSettings {
         if defaults.object(forKey: "smoothing") != nil {
             smoothing = CGFloat(defaults.double(forKey: "smoothing"))
         }
+        if defaults.object(forKey: "transitionSpeed") != nil {
+            transitionSpeed = CGFloat(defaults.double(forKey: "transitionSpeed"))
+        }
+        if let data = defaults.data(forKey: "zoomBehavior"),
+           let behavior = try? JSONDecoder().decode(ZoomBehavior.self, from: data) {
+            zoomBehavior = behavior
+        }
     }
 
     private func save() {
@@ -204,5 +226,9 @@ final class AppSettings {
             defaults.set(data, forKey: "clickAnimation")
         }
         defaults.set(Double(smoothing), forKey: "smoothing")
+        defaults.set(Double(transitionSpeed), forKey: "transitionSpeed")
+        if let data = try? JSONEncoder().encode(zoomBehavior) {
+            defaults.set(data, forKey: "zoomBehavior")
+        }
     }
 }
